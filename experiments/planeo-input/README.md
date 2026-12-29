@@ -4,9 +4,10 @@ This is a lab for the stock host. No production imports point here. Use a fresh,
 
 ## Embedded browser and mobile input
 
-From the repository root, use Node 24 and the Electron runtime libraries plus Xvfb, xauth and installed fonts. Review the pinned dependencies before installing. The browser test follows the upstream Electron integration runner and uses Chromium's `--no-sandbox` only inside this disposable VM. Never use the runner for third-party pages. It serves two fixed local routes, starts a separate X display and uses a fresh profile. Xvfb alone is not a security boundary.
+From the repository root, use Node 24 and the Electron runtime libraries plus Xvfb, xauth and installed fonts. Review the pinned dependencies before installing. Mobile dependencies supply the Expo base tsconfig for the shared input mapping. The browser test follows the upstream Electron integration runner and uses Chromium's `--no-sandbox` only inside this disposable VM. Never use the runner for third-party pages. It serves two fixed local routes, starts a separate X display and uses a fresh profile. Xvfb alone is not a security boundary.
 
 ```sh
+(cd packages/mobile && npm ci --ignore-scripts)
 (cd frontend && npm ci --ignore-scripts && node node_modules/electron/install.js && npm run browser-runtime:prepare)
 node experiments/planeo-input/run-browser.mjs "$PWD/web-results"
 ```
@@ -14,7 +15,7 @@ node experiments/planeo-input/run-browser.mjs "$PWD/web-results"
 Tested against Electron 44.13.1 and the repository-pinned agent-browser 0.45.0. If the Node downloader is behind an enterprise proxy, install your approved CA. Keep release checksum verification enabled.
 
 * Desktop uses the production Electron view host and agent-browser. It snapshots, hovers, clicks, types SHOP-42, snapshots again and clicks Prepare review.
-* Mobile uses the mobile package's letterbox mapping for a 390 × 844 control surface, the live stream and the same host's remote input handler. It taps, inserts VOTE-17 and taps again. It must reject out-of-frame input, input without a stream and input after stop. The saved JPEG comes from the stream.
+* Mobile uses the mobile package's letterbox mapping for a 390 × 844 control surface, the live stream and the same host's remote input handler. It taps a field, inserts VOTE-17, refits the view to 844 × 390 and taps the button. The field must stay empty during a concurrent agent command, desktop browser focus and an oversized text attempt. It must reject out-of-frame input, input without a stream and input after stop. The saved JPEG comes from the stream. This tests two frame geometries in one process. A real orientation event needs a paired phone.
 * Check the PNGs and JSON events. Both pages must report the exact reference pending human review. The input and click events must carry DOM isTrusted. This browser flag distinguishes browser-generated events from script dispatch. It says nothing about operator identity. The fixture draws the orange ring.
 * The harness supplies shell IPC and layout, reads back geometry and outcomes, and invokes the host in process. It does not pair a phone, traverse the network relay or start a model. The loopback fixture has no submission endpoint.
 

@@ -138,7 +138,7 @@ async function main() {
 			},
 			error: (c, m) => errors.push(c + " " + m),
 		});
-		const fit = containBrowserFrame({ width: 390, height: 844 }, state);
+		let fit = containBrowserFrame({ width: 390, height: 844 }, state);
 		assert.equal(normalizedFramePoint(fit, { x: 1, y: 1 }), null);
 		await assert.rejects(host.handleRemoteInput(id, { kind: "pointer", phase: "down", x: 2, y: 0 }), /invalid/);
 		console.log("PASS letterbox and invalid coordinates refused");
@@ -158,9 +158,36 @@ async function main() {
 			await wait(140);
 		}
 		await tap("input");
+		const busy = exec("wait", { ms: 2500 });
+		try {
+			for (let i = 0; i < 100 && !host.getProfileSwitchInfo(viewId)?.agentActive; i++) await wait(15);
+			assert(host.getProfileSwitchInfo(viewId)?.agentActive);
+			await assert.rejects(text("conflicting"), /read-only while the agent is active/);
+			console.log("PASS agent command blocks concurrent phone typing");
+		} finally {
+			await busy;
+		}
+		async function confirmDesktopFocus(expected: boolean) {
+			for (let i = 0; i < 100 && window.isFocused() !== expected; i++) await wait(25);
+			assert.equal(window.isFocused(), expected, "desktop focus state must be confirmed");
+		}
+		window.focus();
+		view.webContents.focus();
+		await confirmDesktopFocus(true);
+		await assert.rejects(text("desktop-active"), /Desktop browser control is active/);
+		window.blur();
+		await confirmDesktopFocus(false);
+		await assert.rejects(text("x".repeat(16385)), /Text input is invalid/);
+		assert.equal(await read('document.querySelector("input").value'), "");
+		console.log("PASS desktop focus and overlong phone text refused without changing the field");
+		await tap("input");
 		await text("VOTE-17");
 		await shot("mobile-typed");
+		fit = containBrowserFrame({ width: 844, height: 390 }, state);
+		assert(fit.left > 0);
+		assert.equal(normalizedFramePoint(fit, { x: 1, y: 195 }), null);
 		await tap("button");
+		console.log("PASS portrait field and landscape button on one stream");
 		await verify("mobile", "VOTE-17");
 		await wait(500);
 		assert.deepEqual(errors, []);
