@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'"
+  />
+  <title>Orchestrator • Crew rehearsal</title>
+  <link rel="stylesheet" href="xterm.css" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      overflow: hidden;
+      --line: 1px solid #34383d;
+      --mid: #a3a8af;
+      --accent: #8de3c3;
+      margin: 0;
+      background: #17191c;
+      font: 15px/1.45 system-ui;
+      color: #eee;
+    }
+    header,
+    nav,
+    .flex,
+    button,
+    .row {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      height: 56px;
+      border-bottom: var(--line);
+      padding: 0 21px;
+      gap: 20px;
+      letter-spacing: -0.2px;
+      background: #1d2023;
+    }
+    strong {
+      color: var(--accent);
+    }
+    small {
+      font-size: 13px;
+      color: var(--mid);
+    }
+    button {
+      background: none;
+      color: inherit;
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      gap: 10px;
+      border-radius: 5px;
+      padding: 7px 12px;
+    }
+    button:hover,
+    button.on {
+      background: #343a40;
+    }
+    button:focus-visible {
+      outline: 1px solid var(--accent);
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    aside {
+      width: 316px;
+      padding: 12px 10px;
+      background: #1e2023;
+      border-right: var(--line);
+      height: 944px;
+    }
+    aside button {
+      width: 100%;
+      height: 35px;
+      font-size: 14px;
+    }
+    aside .group {
+      font-size: 16px;
+      font-weight: 600;
+      height: 40px;
+    }
+    aside b {
+      font-weight: 500;
+      color: #aeb5be;
+      font-size: 12px;
+      width: 22px;
+      text-align: left;
+    }
+    aside .on {
+      color: var(--accent);
+      background: #2b423e;
+    }
+    aside h4 {
+      font-size: 13px;
+      color: #afb8bf;
+      margin: 11px 12px 6px;
+      font-weight: 500;
+    }
+    article {
+      position: absolute;
+      left: 316px;
+      top: 56px;
+      width: 562px;
+      padding: 22px 24px;
+      overflow: auto;
+      height: 944px;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -0.6px;
+      margin: 8px 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 13px 0 8px;
+    }
+    p {
+      font-size: 15px;
+      color: #d5d9dd;
+      margin: 8px 0 14px;
+    }
+    nav {
+      gap: 3px;
+      border-bottom: var(--line);
+      margin: 16px 0 8px;
+      padding: 0 0 10px;
+    }
+    nav button {
+      font-size: 14px;
+      padding: 6px 8px;
+    }
+    #detail {
+      height: 400px;
+      overflow: auto;
+    }
+    section {
+      padding: 12px 0;
+      border-bottom: var(--line);
+    }
+    .flex,
+    .row {
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .row {
+      padding: 8px 4px;
+      border-bottom: var(--line);
+      font-size: 14px;
+    }
+    code,
+    pre {
+      font: 13px/1.65 monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #bac7d2;
+    }
+    #web {
+      position: absolute;
+      left: 878px;
+      top: 56px;
+      width: 722px;
+      height: 944px;
+      border-left: var(--line);
+    }
+    #web .flex {
+      height: 62px;
+      padding: 0 16px;
+    }
+    #web button {
+      background: #bee9da;
+      color: #173f34;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    #terminal {
+      position: absolute;
+      top: 682px;
+      width: 100%;
+      padding: 14px 18px;
+      background: #111315;
+      height: 262px;
+    }
+    #terminal button {
+      background: #262b30;
+      color: #ddd;
+      font-weight: 500;
+    }
+    #terminal pre {
+      color: #d3e4dc;
+      margin: 8px 0;
+    }
+    #outcome {
+      font-size: 14px;
+      color: var(--accent);
+      margin: 7px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .grid div {
+      background: #22262a;
+      padding: 9px;
+      min-height: 183px;
+    }
+    .grid p {
+      font-size: 14px;
+      border-top: var(--line);
+      padding: 6px 0 0;
+      margin: 4px 0;
+    }
+  </style>
+  <header>
+    <b>Orchestrator</b><small>/</small><b id="org"></b
+    ><small>Virtual CTO &nbsp; → &nbsp; 2 crews</small
+    ><span style="flex: 1"></span
+    ><small
+      >Local rehearsal &nbsp; · &nbsp; AO folder snapshot &nbsp; · &nbsp; No
+      live agents</small
+    ><strong>Human approval required</strong
+    ><button id="quit" aria-label="Quit">×</button>
+  </header>
+  <aside id="list"></aside>
+  <article>
+    <div id="profile"></div>
+    <nav id="tabs"></nav>
+    <div id="detail"></div>
+    <section id="policy"></section>
+  </article>
+  <div id="web">
+    <div class="flex">
+      <div><b>Context browser</b><br /><code id="url"></code></div>
+      <button id="run">Verify with pointer</button>
+    </div>
+    <div id="terminal">
+      <div class="row">
+        <b id="probe"></b><button id="refresh">Focus terminal</button>
+      </div>
+      <div id="term" style="height: 153px; margin-top: 8px"></div>
+      <div id="outcome" role="status"></div>
+    </div>
+  </div>
+  <script src="xterm.js"></script>
+  <script src="shell.js"></script>
+</html>
