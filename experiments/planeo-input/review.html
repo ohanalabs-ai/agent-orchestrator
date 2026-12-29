@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" /><title>Release review • Planeo QA fixture</title>
+	<style>
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: 0;
+			font: 16px system-ui;
+			color: #142e30;
+			background: #f1f5f4;
+		}
+		header,
+		main,
+		section {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		header {
+			background: #103535;
+			color: white;
+			padding: 20px 5%;
+		}
+		header b {
+			font-size: 22px;
+			letter-spacing: -1px;
+		}
+		header i {
+			display: inline-block;
+			vertical-align: middle;
+			background: #9ee8bf;
+			border-radius: 50%;
+			height: 10px;
+			width: 10px;
+		}
+		main {
+			max-width: 900px;
+			margin: 54px auto;
+			gap: 35px;
+			align-items: start;
+			padding: 0 20px;
+		}
+		section {
+			flex-direction: column;
+			align-items: stretch;
+			background: white;
+			border: 1px solid #d6e3df;
+			border-radius: 16px;
+			padding: 32px;
+			flex: 1.8;
+		}
+		small {
+			color: #067469;
+			font: bold 12px monospace;
+			letter-spacing: 1.5px;
+		}
+		h1 {
+			margin: 14px 0 0;
+			font-size: 31px;
+			letter-spacing: -1.1px;
+		}
+		p {
+			line-height: 1.6;
+			color: #4a6064;
+			margin: 10px 0 28px;
+		}
+		input,
+		button {
+			font: inherit;
+			width: 100%;
+			border: 1px solid #8ca5a2;
+			border-radius: 8px;
+			padding: 13px;
+			margin: 8px 0 12px;
+		}
+		button {
+			background: #066b60;
+			color: white;
+			font-weight: 650;
+			border: none;
+			cursor: pointer;
+		}
+		input:focus {
+			outline: 3px solid #93d8bb;
+		}
+		output {
+			background: #eef3f2;
+			display: block;
+			border-radius: 8px;
+			padding: 14px;
+			margin-top: 10px;
+		}
+		output.done {
+			background: #d6f6e8;
+			color: #075946;
+		}
+		aside {
+			flex: 1;
+			padding-top: 24px;
+		}
+		ol {
+			list-style: none;
+			padding: 0;
+		}
+		li {
+			padding: 14px 0;
+			border-top: 1px solid #ceded9;
+		}
+		li b {
+			color: #08796a;
+			font: 14px monospace;
+			margin-right: 12px;
+		}
+		#mark {
+			display: none;
+			pointer-events: none;
+			position: fixed;
+			width: 29px;
+			height: 29px;
+			border-radius: 50%;
+			border: 3px solid #eb611d;
+			background: #ffbd9040;
+			box-shadow: 0 0 0 2px white;
+			transform: translate(-50%, -50%);
+		}
+	</style>
+	<header>
+		<b>planeo&nbsp; / &nbsp;QA lab</b><span><i></i> &nbsp; Local fixture &nbsp; · &nbsp; No external actions</span>
+	</header>
+	<main>
+		<section>
+			<small id="mode"></small>
+			<h1>Request a release review</h1>
+			<p>Prepare the change for an engineer to review. This step cannot merge or deploy.</p>
+			<label for="ticket"><strong>Change reference</strong></label
+			><input id="ticket" autocomplete="off" placeholder="e.g. SHOP-42" />
+			<button id="prepare">Prepare review</button><output id="status">Waiting for a reference</output>
+		</section>
+		<aside>
+			<small>INPUT OBSERVATIONS</small>
+			<ol></ol>
+			<p>The orange ring marks the last click observed by this test page.</p>
+		</aside>
+	</main>
+	<div id="mark"></div>
+	<script>
+		const field = document.querySelector("input"),
+			output = document.querySelector("output"),
+			mark = document.querySelector("#mark");
+		mode.textContent = location.pathname === "/phone" ? "02   /   MOBILE BRIDGE" : "01   /   DESKTOP BROWSER";
+		window.events = [];
+		for (const name of ["pointerdown", "pointerup", "input", "click"])
+			document.addEventListener(name, (e) => {
+				const id = e.target.id;
+				window.events.push([name, id, e.isTrusted]);
+				if (name === "click") {
+					Object.assign(mark.style, { display: "block", left: e.clientX + "px", top: e.clientY + "px" });
+					if (id === "prepare" && /^(SHOP-42|VOTE-17)$/.test(field.value)) {
+						output.textContent = field.value + "  ·  Pending human review";
+						output.className = "done";
+					}
+				}
+				if (
+					name === "click" ||
+					(name === "input" && field.value.length > 0 && !document.querySelector(".input"))
+				) {
+					const row = document.createElement("li"),
+						tag = document.createElement("b");
+					tag.textContent = name;
+					row.className = name;
+					row.append(tag, id + " · " + (e.isTrusted ? "trusted" : "untrusted"));
+					document.querySelector("ol").append(row);
+				}
+			});
+	</script>
+</html>
